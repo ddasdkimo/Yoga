@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# 資料集（太大，使用者從 Kaggle 自行下載）
+data/raw/
+data/processed/coco_annotations.json
+data/exports/
+
+# MediaPipe 模型檔（下載即可）
+configs/pose_landmarker_heavy.task
+web/models/pose_landmarker_*.task
+
+# ONNX Runtime 本地 libs（約 32MB，可重新下載）
+web/lib/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp

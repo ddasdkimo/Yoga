@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑜伽動作辨識</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #1a1a2e; color: #eee; }
+    .container { display: flex; height: 100vh; }
+    .video-panel { flex: 1; position: relative; background: #000; }
+    .side-panel { width: 360px; padding: 20px; overflow-y: auto; background: #16213e; }
+    video, canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+    canvas { pointer-events: none; }
+    #status { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); padding: 8px 14px; border-radius: 8px; font-size: 14px; z-index: 10; }
+    #status.loading { color: #ffd700; }
+    #status.ready { color: #00ff88; }
+    #status.error { color: #ff4444; }
+    h1 { font-size: 20px; margin-bottom: 16px; color: #e94560; }
+    h2 { font-size: 16px; margin: 16px 0 8px; color: #0f3460; background: #e94560; padding: 6px 12px; border-radius: 6px; color: #fff; }
+    .pose-name { font-size: 36px; font-weight: bold; text-align: center; margin: 10px 0; }
+    .confidence { text-align: center; font-size: 14px; color: #aaa; margin-bottom: 10px; }
+    .score-bar { background: #0f3460; border-radius: 10px; height: 24px; margin: 8px 0; position: relative; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 10px; transition: width 0.3s; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; font-weight: bold; }
+    .score-fill.high { background: linear-gradient(90deg, #00b894, #00cec9); }
+    .score-fill.mid { background: linear-gradient(90deg, #fdcb6e, #e17055); }
+    .score-fill.low { background: linear-gradient(90deg, #e17055, #d63031); }
+    .advice-item { background: #0f3460; padding: 10px 14px; border-radius: 8px; margin: 6px 0; border-left: 4px solid #e94560; }
+    .advice-item .joint { font-size: 12px; color: #74b9ff; }
+    .advice-item .text { font-size: 14px; margin-top: 4px; }
+    .advice-item .detail { font-size: 11px; color: #888; margin-top: 2px; }
+    .prob-row { display: flex; align-items: center; margin: 3px 0; font-size: 13px; }
+    .prob-row .name { width: 80px; }
+    .prob-row .bar { flex: 1; height: 14px; background: #0f3460; border-radius: 4px; overflow: hidden; margin: 0 8px; }
+    .prob-row .bar-fill { height: 100%; background: #0984e3; border-radius: 4px; transition: width 0.3s; }
+    .prob-row .val { width: 45px; text-align: right; }
+    .no-pose { text-align: center; padding: 40px 0; color: #666; font-size: 16px; }
+    .controls { margin-top: 16px; text-align: center; display: flex; gap: 10px; justify-content: center; }
+    .controls button { background: #e94560; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .controls button:hover { background: #c0392b; }
+    .controls button.ai-btn { background: #6c5ce7; }
+    .controls button.ai-btn:hover { background: #5a4bd1; }
+    .controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ai-analysis { background: linear-gradient(135deg, #2d1b69, #0f3460); padding: 14px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #6c5ce7; white-space: pre-wrap; line-height: 1.6; font-size: 14px; }
+    .ai-analysis .label { font-size: 12px; color: #a29bfe; margin-bottom: 6px; }
+    .ai-hint { text-align: center; padding: 8px; font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="video-panel">
+      <video id="video" autoplay playsinline></video>
+      <canvas id="overlay"></canvas>
+      <div id="status" class="loading">載入模型中...</div>
+    </div>
+    <div class="side-panel">
+      <h1>🧘 瑜伽動作辨識</h1>
+      <div id="results">
+        <div class="no-pose">等待攝影機啟動...</div>
+      </div>
+      <div id="aiResult"></div>
+      <div class="controls">
+        <button id="toggleBtn" onclick="toggleCamera()">開啟攝影機</button>
+        <button id="aiBtn" class="ai-btn" onclick="requestAIAnalysis()" disabled>AI 教練分析</button>
+      </div>
+      <div class="ai-hint" id="aiHint"></div>
+    </div>
+  </div>
+
+  <script src="lib/ort.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
